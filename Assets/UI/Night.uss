@@ -1,0 +1,38 @@
+#Table {
+    position: absolute;
+    justify-content: space-between;
+    -unity-font-definition: url("../Fonts/Kenney Future Narrow.ttf");
+    color: rgb(249,246,255);
+    font-size: 19px;
+}
+.row, .group {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+.row { height: 72px; }
+Label { margin: 0; padding: 0; }
+.icon { width: 30px; height: 30px; margin-right: 9px; }
+.moon { background-image: url("../Resources/Night/moon.png"); -unity-background-image-tint-color: #ffe285; }
+.trophy { background-image: url("../Resources/Night/trophy.png"); -unity-background-image-tint-color: #ffcf59; width: 23px; height: 23px; }
+#Title { font-size: 29px; text-shadow: 0 3px 0 #574da4; }
+.wins { background-color: #353265; padding: 7px 12px; border-radius: 12px; color: #ffdc80; }
+#Progress { width: 43%; }
+.track { margin-top: 6px; height: 9px; background-color: #141435; border-radius: 5px; }
+#Fill { height: 100%; background-color: #68e9d1; border-radius: 5px; }
+#NewGameBtn {
+    -unity-font-definition: url("../Fonts/Kenney Future Narrow.ttf");
+    background-image: none;
+    margin: 0;
+    padding: 0;
+    width: 46%;
+    height: 55px;
+    font-size: 19px;
+    color: #261b41;
+    background-color: #ffda70;
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-bottom-color: #d88b43;
+    border-radius: 13px;
+}
+#NewGameBtn:active { background-color: #ffc05c; border-bottom-width: 2px; }

@@ -47,7 +47,8 @@ public class CardListener : MonoBehaviour {
           _flippedCards[1].Matched();
         }
         else {
-          //NO MATCH!
+          // Give the player time to see the second picture.
+          yield return new WaitForSeconds(0.52f);
           _flippedCards[0].Reset();
           _flippedCards[1].Reset();
         }
@@ -59,11 +60,13 @@ public class CardListener : MonoBehaviour {
         break;
       }
 
-      yield return new WaitForEndOfFrame();
+      yield return null;
     }
   }
 
   public void Reset() {
+    StopAllCoroutines();
+    FlippingCardsPaused = false;
     MatchedPairsCount = 0;
     _flippedCards[0] = null;
     _flippedCards[1] = null;

@@ -12,7 +12,7 @@ godot=/Applications/Godot.app/Contents/MacOS/Godot
 "$godot" --headless --path Godot --script tests/run.gd
 ```
 
-The scene test takes about 8 seconds. It clicks the cards, checks mismatches and input locks, restarts mid-flip, solves the board and reloads a disposable win file. Omit `--headless` on the second command to watch it. Create `Godot/build/` first to keep a windowed capture in `build/one-match.png`.
+The scene test takes about 8 seconds. It clicks the cards, checks mismatches and input locks, restarts mid-flip, solves the board and reloads a disposable win file. Omit `--headless` on the second command to watch it. Create `Godot/build/` first to keep a windowed capture in `build/one-match.png`, `build/mid-game.png` and `build/victory.png`.
 
 ## Android QA
 
@@ -29,4 +29,4 @@ The debug APK uses `com.MagicPotionStudios.CardMatch.qa` and can coexist with th
 
 ## Source assets
 
-The spades and back come from the Unity card atlas, frames 42–55 and 27. The felt is a 2400-pixel-high copy of the Engin Akyurt photo. The app icon, Kenney Future Narrow font and both WAVs come from the Unity Assets directory. The Godot project runs independently of Unity and Make10.
+The 14 pictures, star and trophy use [Nikoichu’s CC0 icons](../ASSET_CREDITS.md). The card shader draws the borders and tints each picture. The launcher icon uses the same shader and sprites. The Kenney Future Narrow font and both WAVs come from the Unity Assets directory. The Godot project runs independently of Unity and Make10.

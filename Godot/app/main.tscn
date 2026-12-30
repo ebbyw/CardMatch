@@ -1,54 +1,69 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://app/main.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/felt.jpg" id="2"]
 [ext_resource type="Font" path="res://assets/kenney.ttf" id="3"]
 [ext_resource type="AudioStream" path="res://assets/flip.wav" id="4"]
 [ext_resource type="AudioStream" path="res://assets/victory.wav" id="5"]
 
-[sub_resource type="StyleBoxFlat" id="blue"]
-bg_color = Color(0.114, 0.651, 0.89, 1)
-border_width_left = 6
-border_width_top = 6
-border_width_right = 6
-border_width_bottom = 6
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_left = 10
-corner_radius_bottom_right = 10
+[sub_resource type="Gradient" id="sky"]
+colors = PackedColorArray(0.078, 0.071, 0.212, 1, 0.224, 0.165, 0.396, 1)
+
+[sub_resource type="GradientTexture2D" id="night"]
+gradient = SubResource("sky")
+fill_to = Vector2(0, 1)
+height = 512
+
+[sub_resource type="Theme" id="type"]
+default_font = ExtResource("3")
+default_font_size = 50
+
+[sub_resource type="StyleBoxFlat" id="gold"]
+bg_color = Color(1, 0.855, 0.44, 1)
+border_width_bottom = 13
+border_color = Color(0.85, 0.545, 0.26, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_left = 32
+corner_radius_bottom_right = 32
 
 [node name="CardMatch" type="Control"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = SubResource("type")
 script = ExtResource("1")
 
-[node name="Felt" type="TextureRect" parent="."]
+[node name="Sky" type="TextureRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("2")
+texture = SubResource("night")
 expand_mode = 1
-stretch_mode = 6
 
 [node name="NewGame" type="Button" parent="."]
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 52
-theme_override_styles/normal = SubResource("blue")
-theme_override_styles/hover = SubResource("blue")
-theme_override_styles/pressed = SubResource("blue")
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(0, 0.25, 0.4, 1)
-text = "New Game"
+theme_override_styles/normal = SubResource("gold")
+theme_override_styles/hover = SubResource("gold")
+theme_override_styles/pressed = SubResource("gold")
+theme_override_colors/font_color = Color(0.15, 0.106, 0.255, 1)
+theme_override_colors/font_hover_color = Color(0.15, 0.106, 0.255, 1)
+theme_override_colors/font_pressed_color = Color(0.42, 0.23, 0.3, 1)
+text = "New game"
+
+[node name="Title" type="Label" parent="."]
+theme_override_font_sizes/font_size = 78
+theme_override_colors/font_shadow_color = Color(0.34,0.3,0.64,1)
+theme_override_constants/shadow_offset_y = 8
+vertical_alignment = 1
+text = "Card Match"
 
 [node name="Wins" type="Label" parent="."]
-theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(1,0.86,0.5,1)
 vertical_alignment = 1
 horizontal_alignment = 1
-text = "Wins: 0"
+text = "0"
+
+[node name="Pairs" type="Label" parent="."]
+vertical_alignment = 1
 
 [node name="Flip" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4")

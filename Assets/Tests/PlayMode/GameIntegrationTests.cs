@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace CardMatch.Tests.PlayMode {
   /// <summary>
@@ -194,6 +195,67 @@ namespace CardMatch.Tests.PlayMode {
 
       Assert.IsTrue(first.FaceUp, "An already-matched card was flipped back face down");
       Assert.AreEqual(1, _driver.Listener.MatchedPairsCount, "Re-flipping a matched card changed the score");
+    }
+
+    [UnityTest]
+    public IEnumerator RestartDuringMismatch_UnlocksTheNewBoard() {
+      var (first, second) = _driver.FindMismatchedPair();
+      first.Flip();
+      second.Flip();
+      Assert.IsTrue(_driver.Listener.FlippingCardsPaused);
+      _driver.Mistress.NewGame();
+      yield return _driver.WaitForIdle();
+      Assert.IsTrue(_driver.Cards().All(c => !c.FaceUp));
+      var pair = _driver.FindMatchingPair();
+      yield return _driver.FlipPair(pair.Item1, pair.Item2);
+      Assert.AreEqual(1, _driver.Listener.MatchedPairsCount);
+    }
+
+    [UnityTest]
+    public IEnumerator PictureDeck_HasDistinctPairsAndTracksProgress() {
+      var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+      var pairs = root.Q<Label>("Pairs");
+      var button = root.Q<Button>("NewGameBtn");
+      Assert.AreEqual("0 / 14 pairs", pairs.text);
+      yield return _driver.ClearBoard();
+      // Read the rendered faces so missing bindings and blank shader output fail too.
+      var camera = Camera.main;
+      var previousTarget = camera.targetTexture;
+      var previous = RenderTexture.active;
+      var target = RenderTexture.GetTemporary(400, 800, 24);
+      var frame = new Texture2D(400, 800, TextureFormat.RGB24, false);
+      try {
+        camera.targetTexture = target;
+        _driver.Mistress.FitTable(new Vector2(400, 800), new Rect(0, 0, 400, 800));
+        yield return null;
+        yield return null;
+        RenderTexture.active = target;
+        frame.ReadPixels(new Rect(0, 0, 400, 800), 0, 0);
+
+        // At this size all card centers lie on whole pixels. Compare the dark
+        // outlines only, so recoloring one picture cannot create a new pair.
+        var outlines = _driver.Cards().GroupBy(c => c.CardType).Select(pair => {
+          var masks = pair.Select(card => {
+            var center = camera.WorldToScreenPoint(card.transform.position);
+            var pixels = frame.GetPixels(Mathf.RoundToInt(center.x) - 28, Mathf.RoundToInt(center.y) - 28, 56, 56);
+            return new string(pixels.Select(p => p.maxColorComponent < .4f ? '#' : '.').ToArray());
+          }).ToArray();
+          Assert.IsTrue(masks[0].Contains("#"), $"Blank picture for {pair.Key}");
+          Assert.IsTrue(masks[0] == masks[1], $"Different pictures for {pair.Key}");
+          return masks[0];
+        }).ToArray();
+        Assert.AreEqual(14, outlines.Distinct().Count());
+      } finally {
+        RenderTexture.active = previous;
+        camera.targetTexture = previousTarget;
+        RenderTexture.ReleaseTemporary(target);
+        Object.Destroy(frame);
+      }
+      Assert.AreEqual("14 / 14 pairs", pairs.text);
+      Assert.AreEqual("Play again", button.text);
+      _driver.Mistress.NewGame();
+      Assert.AreEqual("0 / 14 pairs", pairs.text);
+      Assert.AreEqual("New game", button.text);
     }
   }
 }

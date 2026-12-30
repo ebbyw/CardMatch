@@ -102,7 +102,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -147,5 +147,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cardButton: {fileID: 1144476094092583388}
   cardImage: {fileID: 1144476094092583389}
+  pictures:
+  - icon: {fileID: 2800000, guid: 1a76fc367cf34a01a74a39fcc66df1a7, type: 3}
+    tint: {r: 1.00000, g: 0.82353, b: 0.41569, a: 1}
+  - icon: {fileID: 2800000, guid: 4c5e80943c824505afedcff2aa17ade8, type: 3}
+    tint: {r: 0.98431, g: 0.63529, b: 0.32941, a: 1}
+  - icon: {fileID: 2800000, guid: 868d2a015cd2439fac636f82866edde7, type: 3}
+    tint: {r: 0.38431, g: 0.81176, b: 1.00000, a: 1}
+  - icon: {fileID: 2800000, guid: 24eb436c995b4fc89847188acdaf54be, type: 3}
+    tint: {r: 0.34510, g: 0.78431, b: 0.59608, a: 1}
+  - icon: {fileID: 2800000, guid: c932a23f91754b84a32b408d539b6549, type: 3}
+    tint: {r: 0.65882, g: 0.86275, b: 0.34510, a: 1}
+  - icon: {fileID: 2800000, guid: f2c81b781a1c4b90b50ecff0acd9d3fe, type: 3}
+    tint: {r: 0.79216, g: 0.58824, b: 1.00000, a: 1}
+  - icon: {fileID: 2800000, guid: 4441a1755cf041ba8755f3426ab14589, type: 3}
+    tint: {r: 0.41569, g: 0.69804, b: 1.00000, a: 1}
+  - icon: {fileID: 2800000, guid: 267aaac9bdb14f8e8319a75281f59fb6, type: 3}
+    tint: {r: 1.00000, g: 0.46275, b: 0.35294, a: 1}
+  - icon: {fileID: 2800000, guid: 6bf9a78443cd4e8d812a5467a4739463, type: 3}
+    tint: {r: 0.93725, g: 0.50588, b: 0.70980, a: 1}
+  - icon: {fileID: 2800000, guid: b6681729b3ff4b6eb4795686ed09ba65, type: 3}
+    tint: {r: 0.60392, g: 0.60000, b: 1.00000, a: 1}
+  - icon: {fileID: 2800000, guid: 584c5c7d5ffd41679c65e8e56f27f047, type: 3}
+    tint: {r: 1.00000, g: 0.68235, b: 0.50196, a: 1}
+  - icon: {fileID: 2800000, guid: eb28f07c6c8343c882693e00d7c5f183, type: 3}
+    tint: {r: 0.40000, g: 0.86667, b: 0.81569, a: 1}
+  - icon: {fileID: 2800000, guid: 0f8c5e3b0c11424f9bb09b2a3f82c627, type: 3}
+    tint: {r: 1.00000, g: 0.40784, b: 0.49804, a: 1}
+  - icon: {fileID: 2800000, guid: 6049d23a6c134a8e8954f72faaa3b679, type: 3}
+    tint: {r: 0.85490, g: 0.53333, b: 0.91765, a: 1}
   FaceUp: 0
   CardListener: {fileID: 0}

@@ -1,27 +1,15 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class Card : MonoBehaviour {
-  private static readonly Dictionary<char, int> cardTypeToFrameNo = new() {
-    { 'A', 0 },
-    { '2', 1 },
-    { '3', 2 },
-    { '4', 3 },
-    { '5', 4 },
-    { '6', 5 },
-    { '7', 6 },
-    { '8', 7 },
-    { '9', 8 },
-    { 'X', 9 }, // 10
-    { 'J', 10 },
-    { 'Q', 11 },
-    { 'K', 12 },
-    { '*', 13 }, // Joker
-    { 'B', 27 } // the back 
-  };
+  [System.Serializable]
+  private struct Picture {
+    public Texture2D icon;
+    public Color tint;
+  }
 
+  [SerializeField] private Picture[] pictures;
   [SerializeField] private Button cardButton;
   [SerializeField] private Image cardImage;
 
@@ -31,62 +19,59 @@ public class Card : MonoBehaviour {
   public bool Rotating { get; private set; } //used to prevent button mashing
   public bool IsMatched { get; private set; } //matched cards are out of play until the next game
 
-  private Vector3 faceUpRotation = new(0f, 180f, 180f);
-  private Vector3 faceDownRotation = new(0f, 0f, 180f);
+  private Material _material;
 
   private void Awake() {
-    var materialForThisCard = Instantiate(cardImage.material);
-    cardImage.material = materialForThisCard;
-    cardImage.material.SetFloat("_FrontFrameNo", cardTypeToFrameNo['B']);
+    _material = Instantiate(cardImage.material);
+    cardImage.material = _material;
   }
 
-  public void SetFace (char cardType) {
+  private void OnDestroy() {
+    Destroy(_material);
+  }
+
+  public void SetFace(char cardType) {
     CardType = cardType;
-    cardImage.material.SetFloat("_BackFrameNo", cardTypeToFrameNo[CardType]);
+    var face = pictures[BoardGenerator.CardTypes.IndexOf(cardType)];
+    Debug.Assert(face.icon != null, $"Missing picture for {cardType}");
+    _material.SetTexture("_PictureTex", face.icon);
+    _material.SetColor("_Ink", face.tint);
   }
 
   public void Flip() {
-    if (CardListener == null ||
-        Rotating ||
-        IsMatched ||
-        CardListener.FlippingCardsPaused) {
-      return;
-    }
+    if (CardListener == null || Rotating || FaceUp || CardListener.FlippingCardsPaused) return;
 
-    FaceUp = !FaceUp;
-    StartCoroutine(RotateCard(FaceUp ? faceUpRotation : faceDownRotation));
+    FaceUp = true;
+    StartCoroutine(RotateCard(true));
+    CardListener.RegisterCardFlip(this);
   }
 
-  private IEnumerator RotateCard (Vector3 finalRotation) {
+  private IEnumerator RotateCard(bool reveal) {
     Rotating = true;
-    if (FaceUp) {
-      CardListener.RegisterCardFlip(this);
+    if (reveal) CardListener.CardFlipAudioSource.Play();
+    var start = transform.localRotation;
+    var end = Quaternion.Euler(0, reveal ? 180 : 0, 180);
+    const float duration = 0.24f;
+    for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime) {
+      transform.localRotation = Quaternion.Slerp(start, end, Mathf.SmoothStep(0, 1, elapsed / duration));
+      yield return null;
     }
-
-    CardListener.CardFlipAudioSource.Play();
-    var t = 0f;
-    while (true) {
-      var nextRotationStep = Vector3.Lerp(transform.eulerAngles, finalRotation, t);
-      transform.eulerAngles = nextRotationStep;
-      t += Time.deltaTime;
-      yield return new WaitForEndOfFrame();
-      if (transform.eulerAngles.Equals(finalRotation)) {
-        break;
-      }
-    }
-
+    transform.localRotation = end;
     Rotating = false;
   }
 
   public void Matched() {
     IsMatched = true;
     cardButton.interactable = false;
+    _material.SetFloat("_Matched", 1);
   }
 
   public void Reset() {
+    StopAllCoroutines();
     IsMatched = false;
     FaceUp = false;
-    StartCoroutine(RotateCard(faceDownRotation));
+    _material.SetFloat("_Matched", 0);
+    StartCoroutine(RotateCard(false));
     cardButton.interactable = true;
   }
 }

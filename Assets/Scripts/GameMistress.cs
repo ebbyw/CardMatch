@@ -16,7 +16,7 @@ public class GameMistress : MonoBehaviour {
       _winCount = value;
       //Update Win Count in UI
       if (_winCountLabel != null) {
-        _winCountLabel.text = $"Wins: {_winCount}";
+        _winCountLabel.text = _winCount.ToString();
       }
     }
   }
@@ -26,6 +26,14 @@ public class GameMistress : MonoBehaviour {
   private bool _gameWon;
   private int _winCount;
   private Label _winCountLabel;
+  private Button _newGame;
+  private Label _pairs;
+  private Label _title;
+  private VisualElement _fill;
+  private VisualElement _table;
+  private Rect _safe;
+  private Vector2Int _screen;
+  private int _shownPairs = -1;
 
   // Start is called before the first frame update
   private void Start() {
@@ -33,9 +41,7 @@ public class GameMistress : MonoBehaviour {
       uiDocument = GetComponent<UIDocument>();
     }
 
-    if (uiDocument) {
-      SetUpUI();
-    }
+    SetUpUI();
 
     boardSize = board.maxCols * board.maxRows;
     if (boardSize % 2 != 0) {
@@ -47,22 +53,53 @@ public class GameMistress : MonoBehaviour {
 
   private void SetUpUI() {
     var root = uiDocument.rootVisualElement;
-    var newGameBtn = root.Q<Button>("NewGameBtn");
-    newGameBtn.clickable.clicked += NewGame;
+    _table = root.Q("Table");
+    _newGame = root.Q<Button>("NewGameBtn");
+    _newGame.clicked += NewGame;
+    _pairs = root.Q<Label>("Pairs");
+    _title = root.Q<Label>("Title");
+    _fill = root.Q("Fill");
     _winCountLabel = root.Q<Label>("WinCountLbl");
-
-    if (PlayerPrefs.HasKey(PLAYER_WIN_COUNT_KEY)) {
-      WinCount = PlayerPrefs.GetInt(PLAYER_WIN_COUNT_KEY);
-    }
+    WinCount = PlayerPrefs.GetInt(PLAYER_WIN_COUNT_KEY, 0);
+    Layout();
   }
 
-  // Update is called once per frame
+  private void Layout() {
+    _screen = new Vector2Int(Screen.width, Screen.height);
+    _safe = Screen.safeArea;
+    FitTable(_screen, _safe);
+  }
+
+  public void FitTable(Vector2 screen, Rect safe) {
+    // Fit a 360 x 636 board with space above and below for the HUD.
+    float unit = Mathf.Min(safe.width / 392f, safe.height / 800f);
+    board.Layout(screen, safe, unit);
+    float panel = uiDocument.panelSettings.referenceResolution.y / screen.y;
+    float scale = unit * panel;
+    _table.style.width = 360;
+    float height = Mathf.Min(860, safe.height / unit);
+    _table.style.height = height;
+    _table.style.scale = new Scale(new Vector3(scale, scale, 1));
+    _table.style.left = safe.center.x * panel - 180;
+    _table.style.top = (screen.y - safe.center.y) * panel - height / 2;
+  }
+
+  private void ShowProgress() {
+    _shownPairs = cardListener.MatchedPairsCount;
+    _pairs.text = $"{_shownPairs} / {_matchPairsGoal} pairs";
+    _fill.style.width = Length.Percent(100f * _shownPairs / _matchPairsGoal);
+    _title.text = _gameWon ? "You win!" : "Card Match";
+    _newGame.text = _gameWon ? "Play again" : "New game";
+  }
+
   private void Update() {
-    if (_gameWon || cardListener.MatchedPairsCount != _matchPairsGoal) {
-      return;
-    }
-    
-    _gameWon = true;
+    if (_screen.x != Screen.width || _screen.y != Screen.height || _safe != Screen.safeArea) Layout();
+    if (_gameWon || _shownPairs == cardListener.MatchedPairsCount) return;
+
+    _gameWon = cardListener.MatchedPairsCount == _matchPairsGoal;
+    ShowProgress();
+    if (!_gameWon) return;
+
     WinCount++;
     PlayerPrefs.SetInt(PLAYER_WIN_COUNT_KEY, _winCount);
     //Play Win Music
@@ -71,9 +108,11 @@ public class GameMistress : MonoBehaviour {
 
   public void NewGame() {
     _matchPairsGoal = boardSize / 2;
+    victorySound.Stop();
     cardListener.Reset();
     SetupBoard();
     _gameWon = false;
+    ShowProgress();
   }
 
   private void SetupBoard() {

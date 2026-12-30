@@ -36,8 +36,8 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _Spritesheet:
-        m_Texture: {fileID: 2800000, guid: 2319611e9885c41e6a6a05a456905656, type: 3}
+    - _Star:
+        m_Texture: {fileID: 2800000, guid: 2a17f3a957a54b8b93d485d4406f811a, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _AlphaTex:
@@ -97,13 +97,11 @@ Material:
     - PixelSnap: 0
     - Vector1_5ea43550473c4fd491955c320c87f357: 27
     - Vector1_eb9b73dfb58348bc80754cc7086c1160: 0
-    - _BackFrameNo: 0
     - _BumpScale: 1
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _EnableExternalAlpha: 0
-    - _FrontFrameNo: 27
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1

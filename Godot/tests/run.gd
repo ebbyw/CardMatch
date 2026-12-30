@@ -30,6 +30,8 @@ func _run() -> void:
 	game.wins.path = path
 	root.add_child(game)
 	await process_frame
+	check(game.frames.size() == 15, "Picture deck and card back")
+	check(game.get_node("Pairs").text == "0 / 14 pairs", "Starting progress")
 	check(game.cards.size() == 28, "Board size")
 	for rank in 14:
 		check(game.board.faces.count(rank) == 2, "Rank count")
@@ -41,10 +43,10 @@ func _run() -> void:
 	tap(other)
 	tap(27 if other != 27 else 26)
 	check(game.board.selected == [0, other], "Third tap")
-	await create_timer(0.8).timeout
+	await create_timer(1.25).timeout
 	check(game.board.matched.is_empty(), "Mismatch scored")
 	for card in game.cards:
-		check(card.texture_normal == game.frames[27], "Face still exposed")
+		check(card.texture_normal == game.frames[game.BACK], "Face still exposed")
 	tap(0)
 	tap(1)
 	game.get_node("NewGame").pressed.emit()
@@ -55,12 +57,15 @@ func _run() -> void:
 		tap(first)
 		tap(game.board.faces.rfind(rank))
 		await create_timer(0.4).timeout
+		check(game.get_node("Pairs").text == "%d / 14 pairs" % (rank + 1), "Pair count")
 		check(game.cards[first].disabled, "Matched card active")
 		tap(first)
 		check(game.board.selected.is_empty(), "Matched card selected")
-		if rank == 0 and DisplayServer.get_name() != "headless":
+		if rank in [0, 4, 13] and DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png("res://build/one-match.png")
+			var file: String = {0: "one-match", 4: "mid-game", 13: "victory"}[rank]
+			root.get_texture().get_image().save_png("res://build/%s.png" % file)
+	check(game.get_node("NewGame").text == "Play again", "Replay button")
 	check(game.board.won() and game.wins.earned == 1, "Victory")
 	game.get_node("NewGame").pressed.emit()
 	check(not game.board.won(), "New game")

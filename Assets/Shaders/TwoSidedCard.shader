@@ -1,20 +1,10 @@
-// Hand-written replacement for TwoSidedCard.shadergraph.
-//
-// A two-sided sprite-sheet card for UGUI (UnityEngine.UI.Image on a Canvas).
-// The card art lives in one 14x4 atlas (cardsLarge_tilemap_packed, 64px cells).
-// The quad shows _FrontFrameNo on its front face and _BackFrameNo on its back
-// face, so a 180-degree Y flip reveals the other card. The back face's UV is
-// mirrored vertically so its art reads upright once the quad is flipped.
-//
-// Frame->UV math matches Unity's Flipbook node with Width=14, Height=4,
-// Invert=(0,1); the back branch matches a TilingAndOffset of (1,-1)/(0,1).
-// Card.cs drives it via material.SetFloat("_FrontFrameNo"/"_BackFrameNo", ...).
 Shader "CardMatch/TwoSidedCard" {
   Properties {
     [PerRendererData] _MainTex ("Sprite (unused, for UGUI)", 2D) = "white" {}
-    _Spritesheet ("Card Atlas", 2D) = "white" {}
-    _FrontFrameNo ("Front Frame", Float) = 27
-    _BackFrameNo ("Back Frame", Float) = 0
+    _Star ("Back", 2D) = "white" {}
+    _PictureTex ("Picture", 2D) = "white" {}
+    _Ink ("Picture tint", Color) = (1,1,1,1)
+    _Matched ("Matched", Float) = 0
     _Color ("Tint", Color) = (1,1,1,1)
 
     // Standard UGUI stencil/mask plumbing so the shader behaves under a Mask.
@@ -68,14 +58,9 @@ Shader "CardMatch/TwoSidedCard" {
         float2 uv     : TEXCOORD0;
       };
 
-      sampler2D _Spritesheet;
-      fixed4 _Color;
-      float _FrontFrameNo;
-      float _BackFrameNo;
-
-      // Atlas layout: 14 columns x 4 rows of 64px cells.
-      static const float ATLAS_COLS = 14.0;
-      static const float ATLAS_ROWS = 4.0;
+      sampler2D _Star, _PictureTex;
+      fixed4 _Color, _Ink;
+      float _Matched;
 
       v2f vert (appdata v) {
         v2f o;
@@ -85,31 +70,31 @@ Shader "CardMatch/TwoSidedCard" {
         return o;
       }
 
-      // Unity Flipbook node, Width=14 Height=4 Invert=(0,1).
-      float2 Flipbook (float2 uv, float tile) {
-        tile = fmod(tile, ATLAS_COLS * ATLAS_ROWS);
-        float2 tileCount = float2(1.0, 1.0) / float2(ATLAS_COLS, ATLAS_ROWS);
-        float row = floor(tile * tileCount.x);
-        float col = tile - ATLAS_COLS * row;
-        float tileX = col;                          // Invert.x = 0
-        float tileY = abs(ATLAS_ROWS - (row + 1.0)); // Invert.y = 1
-        return (uv + float2(tileX, tileY)) * tileCount;
-      }
-
+      // Pixel coordinates keep the bevel and the 16px artwork on the same grid.
       fixed4 frag (v2f i, float facing : VFACE) : SV_Target {
-        float2 atlasUv;
-        if (facing > 0) {
-          // Front face: show the front frame directly.
-          atlasUv = Flipbook(i.uv, _FrontFrameNo);
-        }
-        else {
-          // Back face: show the back frame, V-mirrored (TilingAndOffset 1,-1 / 0,1).
-          atlasUv = Flipbook(i.uv, _BackFrameNo);
-          atlasUv.y = 1.0 - atlasUv.y;
-        }
+        bool hidden = facing > 0;
+        float2 uv = float2(hidden ? 1-i.uv.x : i.uv.x, 1-i.uv.y);
+        float2 p = floor(uv * 32) - 15.5;
+        float2 a = abs(p);
+        float edge = max(max(a.x, a.y), a.x + a.y - 12.5);
+        clip(15.6 - edge);
+        fixed3 rim = hidden ? fixed3(.55,.62,1) : lerp(fixed3(1,.76,.34),fixed3(.31,.87,.76),_Matched);
+        fixed3 base = hidden ? lerp(fixed3(.20,.19,.52),fixed3(.36,.35,.76),uv.y)
+                             : lerp(fixed3(1,.95,.82),fixed3(.80,.98,.93),_Matched);
+        if (p.y < -13 || (p.y < -10 && edge >= 15)) base = rim * .52;
+        else if (edge >= 15) base = rim;
+        else if (edge >= 14 && p.y > 11) base = rim * 1.16;
+        else if (hidden && abs(edge-12.5) < .6) base += .095;
 
-        fixed4 col = tex2D(_Spritesheet, atlasUv) * i.color;
-        return col;
+        float scale = hidden ? 1 : 1.25;
+        float2 st = (p - float2(0,1)) / (16 * scale) + .5;
+        fixed4 icon = hidden ? tex2D(_Star,st) : tex2D(_PictureTex,st);
+        fixed3 ink = hidden ? fixed3(1,.84,.43) : _Ink.rgb;
+        if (all(st >= 0) && all(st < 1))
+          base = lerp(base, lerp(fixed3(.105,.08,.24),ink,icon.r),icon.a);
+        float2 spark = abs(a - float2(9.5,9.5));
+        if (hidden && spark.x + spark.y <= (p.x*p.y > 0 ? 1 : 0)) base = rim * 1.35;
+        return fixed4(base,1) * i.color;
       }
       ENDCG
     }
