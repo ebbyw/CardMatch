@@ -1,0 +1,13 @@
+# Godot imports and local credentials
+.godot/
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.p8
+
+# Generated Gradle, native bridge and exports
+/android/
+/ios/plugins/
+/build/

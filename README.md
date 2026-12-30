@@ -3,4 +3,6 @@
 
 Hi, I made this just to maintain my Android Developer status, lol.
 
-Uses Unity `2023.2.7f1`
+[Play the Godot 4.8 port](Godot/README.md) · [Mac launcher](Tools/GodotQA/preview.command)
+
+The Unity 6000.5.4f1 project remains the Android release pipeline.
